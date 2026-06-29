@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chessology</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="game-wrap">
+  <!-- Left Panel -->
+  <div class="left-panel side-panel" id="leftPanel">
+    <header>
+      <span class="crown">♔</span>
+      <h1>Chessology</h1>
+    </header>
+
+    <!-- Game Status Card -->
+    <div class="card" id="statusCard">
+      <div class="card-hd">Game Status</div>
+      <div class="status-body">
+        <div class="status-txt" id="statusTxt">White to move</div>
+        <div class="btn-row" style="flex-wrap: wrap;">
+          <button class="btn primary" id="startGameBtn" onclick="window.app.startGame()" style="flex: 1 1 100%;">Start Game</button>
+          <button class="btn" id="resignBtn" onclick="window.app.resignGame()" style="display:none; color: #ff4444; border-color: rgba(255,68,68,0.3); flex: 1;">Resign</button>
+          <button class="btn" id="newGameBtn" onclick="newGame()" style="flex: 1;">New Game</button>
+          <button class="btn" id="undoBtn" onclick="undoMove()" style="display:none; flex: 1;">↩ Undo</button>
+        </div>
+        <div class="settings-row" style="margin-top: 10px; flex-direction: column; align-items: stretch; gap: 6px;">
+          <span style="font-size:0.75rem; color:var(--dim)">Local Perspective:</span>
+          <div class="segmented-control" id="passPlaySeg">
+            <button class="segmented-btn active" data-val="static">Static</button>
+            <button class="segmented-btn" data-val="rotate">Rotate</button>
+            <button class="segmented-btn" data-val="bothSides">Opposite</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Multiplayer Card -->
+    <div class="card" id="setupCard">
+      <div class="card-hd">Multiplayer</div>
+      <div class="status-body" style="gap:6px; padding:10px">
+        <div class="settings-row">
+          <div class="segmented-control" id="playModeSeg">
+            <button class="segmented-btn active" data-val="offline">Offline Mode</button>
+            <button class="segmented-btn" data-val="online">Online Mode</button>
+          </div>
+        </div>
+        
+        <div class="connection-panel" id="connPanel" style="display:none; margin-top:8px;">
+          <div class="segmented-control" id="hostJoinSeg" style="margin-bottom: 8px;">
+            <button class="segmented-btn active" data-val="join">Join Game</button>
+            <button class="segmented-btn" data-val="host">Host Game</button>
+          </div>
+          
+          <div id="joinPanelSection">
+            <input type="text" id="connIdInput" class="connection-input" placeholder="Enter Host Code...">
+            <button class="btn primary" id="joinGameBtn" style="width:100%; margin-top:4px;">Join</button>
+          </div>
+
+          <div id="hostPanelSection" style="display:none;">
+            <div style="font-size:0.7rem; color:var(--dim); margin-bottom:4px; text-align:center;">Host as:</div>
+            <div class="btn-row">
+              <button class="btn" id="hostWhiteBtn"><span style="font-size:1.2rem; color:#fff;">♔</span> White</button>
+              <button class="btn" id="hostBlackBtn"><span style="font-size:1.2rem; color:#000; text-shadow: 0 0 2px #fff;">♚</span> Black</button>
+            </div>
+            <div id="hostCodeDisplay" style="display:none; margin-top:8px; text-align:center;">
+              <div style="font-size:0.7rem; color:var(--dim);">Your Host Code:</div>
+              <div id="hostCodeValue" style="font-family:'JetBrains Mono', monospace; font-size:1.4rem; color:var(--gold); font-weight:700; margin:4px 0; letter-spacing: 2px;"></div>
+              <button class="btn" id="copyCodeBtn" style="font-size:0.65rem; padding:4px;">Copy Code</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chess Variants Card -->
+    <div class="card" id="variantsCard">
+      <div class="card-hd">Chess Variants</div>
+      <div class="status-body" style="gap:8px; padding:10px">
+        <div class="settings-row">
+          <label class="toggle-label">
+            <input type="checkbox" id="diceChessToggle"> Dice Chess
+          </label>
+        </div>
+        <div class="settings-row">
+          <label class="toggle-label">
+            <input type="checkbox" id="fogOfWarToggle"> Fog of War <span style="font-size:0.6rem;color:var(--dim)">(Online Only)</span>
+          </label>
+        </div>
+        <div class="settings-row">
+          <label class="toggle-label">
+            <input type="checkbox" id="draftModeToggle"> Draft Mode (Salary Cap)
+          </label>
+        </div>
+        <div class="settings-row">
+          <label class="toggle-label">
+            <input type="checkbox" id="identityTheftToggle"> Identity Theft
+          </label>
+          <select id="identityTheftMode" class="select-input">
+            <option value="steal">Steal (Overwrite)</option>
+            <option value="append">Append (Additive)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Draft Placement UI Card -->
+    <div class="card" id="draftUI" style="display:none"></div>
+  </div>
+
+  <div class="board-col">
+    <!-- Black player (top) -->
+    <div class="player-bar" id="barB">
+      <div class="p-info">
+        <div class="p-avatar b">B</div>
+        <span class="p-name">Black</span>
+        <div class="turn-dot"></div>
+      </div>
+      <div class="p-right">
+        <div class="p-caps" id="capB"></div>
+        <div class="p-score" id="scoreB"></div>
+      </div>
+    </div>
+
+    <div class="board-outer">
+      <div class="rank-col" id="rankCol"></div>
+      <div>
+        <div class="board" id="boardEl"></div>
+        <div class="file-row" id="fileRow"></div>
+      </div>
+    </div>
+
+    <!-- White player (bottom) -->
+    <div class="player-bar" id="barW">
+      <div class="p-info">
+        <div class="p-avatar w">W</div>
+        <span class="p-name">White</span>
+        <div class="turn-dot"></div>
+      </div>
+      <div class="p-right">
+        <div class="p-caps" id="capW"></div>
+        <div class="p-score" id="scoreW"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Panel -->
+  <div class="right-panel side-panel" id="rightPanel">
+    <!-- Move History Card -->
+    <div class="card hist-card">
+      <div class="card-hd">Move History</div>
+      <div class="hist-body" id="histBody"></div>
+    </div>
+
+    <!-- Import / Export Card -->
+    <div class="card">
+      <div class="card-hd">Import / Export</div>
+      <div class="status-body" style="padding:10px">
+        <textarea id="fenPgnInput" placeholder="Paste FEN or PGN here..." style="width:100%; height:54px; background:var(--panel2); border:1px solid var(--border); border-radius:6px; padding:6px; color:var(--text); font-family:'JetBrains Mono',monospace; font-size:0.68rem; resize:none; margin-bottom:4px; outline:none"></textarea>
+        <div class="btn-row">
+          <button class="btn primary" onclick="triggerImport()">Import</button>
+          <button class="btn" onclick="triggerExportFen()">Copy FEN</button>
+          <button class="btn" onclick="triggerExportPgn()">Copy PGN</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    <!-- Promotion Overlay -->
+    <div class="overlay" id="promoOv">
+      <div class="promo-dlg">
+        <h3>Promote Pawn</h3>
+        <div class="promo-row" id="promoRow"></div>
+      </div>
+    </div>
+
+    <!-- Identity Theft Power Select Overlay -->
+    <div class="overlay" id="powerSelectOverlay">
+      <div class="promo-dlg" style="max-width: 300px;">
+        <h3 style="margin-bottom:8px;">Identity Theft Limit</h3>
+        <p style="font-size:0.8rem; color:var(--dim); margin-bottom:16px;">Select exactly 2 powers to keep.</p>
+        <div class="promo-row" id="powerSelectContainer" style="flex-wrap: wrap; justify-content: center; margin-bottom: 16px;">
+        </div>
+        <button class="btn primary" id="confirmPowerSelectBtn" style="width:100%;" disabled>Confirm Selection</button>
+      </div>
+    </div>
+
+<!-- Game End Banner Overlay -->
+<div class="result-banner" id="resultBanner">
+  <div class="result-box">
+    <div class="result-title" id="resultTitle"></div>
+    <div class="result-sub" id="resultSub"></div>
+    <button class="btn primary" style="margin-top:8px" onclick="newGame()">Play Again</button>
+    <button class="btn" style="margin-top:6px; background:var(--bg-light); color:var(--fg); width:100%; border:1px solid var(--border);" onclick="window.app.hideResultBanner()">Review Board</button>
+  </div>
+</div>
+
+<!-- External scripts & dependencies -->
+<script src="https://unpkg.com/peerjs@1.4.7/dist/peerjs.min.js"></script>
+<script src="js/svg.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/variants.js"></script>
+<script src="js/webrtc.js"></script>
+<script src="js/app.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    window.app.init();
+  });
+</script>
+</body>
+</html>
